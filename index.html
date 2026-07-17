@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nawab CV Maker</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Included html2pdf script safely -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -24,6 +26,85 @@
             background-color: #f1f5f9;
             color: var(--dark);
         }
+
+        /* --- WhatsApp Channel Locker Overlay --- */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .lock-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            color: #25d366;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .lock-card h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lock-card p {
+            color: #94a3b8;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #20ba5a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        /* -------------------------------------- */
 
         header {
             background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
@@ -202,7 +283,7 @@
             overflow: hidden;
             border: 1px solid #cbd5e1;
             background: #f8fafc;
-            display: none; /* Logic updates this to flex/none dynamically */
+            display: none;
             justify-content: center;
             align-items: center;
         }
@@ -244,24 +325,24 @@
         footer strong {
             color: #f8fafc;
         }
-
-        @media print {
-            body * { visibility: hidden; }
-            #cv-output, #cv-output * { visibility: visible; }
-            #cv-output {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 210mm;
-                height: 297mm;
-                transform: scale(1) !important;
-                margin: 0 !important;
-                padding: 20mm !important;
-            }
-        }
     </style>
 </head>
 <body>
+
+    <!-- WhatsApp Locker Overlay Screen HTML -->
+    <div id="lock-screen">
+        <div class="lock-card">
+            <div class="lock-icon">
+                <i class="fa-solid fa-circle-notch fa-spin" style="display:none;" id="lock-loading"></i>
+                <i class="fa-solid fa-lock" id="lock-static"></i>
+            </div>
+            <h2>Tool Is Locked!</h2>
+            <p>Follow My WhatsApp channel to unlock CV Maker.</p>
+            <a href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" class="btn-whatsapp" onclick="unlockTool()">
+                <i class="fa-brands fa-whatsapp"></i> Follow Channel
+            </a>
+        </div>
+    </div>
 
     <header>
         <h1>Nawab CV Maker</h1>
@@ -377,6 +458,16 @@
         let currentTemplate = 'minimal';
         let photoBase64 = '';
 
+        // WhatsApp Verification Unlock Action logic
+        function unlockTool() {
+            document.getElementById('lock-static').style.display = 'none';
+            document.getElementById('lock-loading').style.display = 'inline-block';
+            
+            setTimeout(() => {
+                document.getElementById('lock-screen').style.display = 'none';
+            }, 1500); 
+        }
+
         function handlePhotoUpload(event) {
             const file = event.target.files[0];
             if (file) {
@@ -422,7 +513,6 @@
                 if(s.trim()) skillsHTML += `<span style="display:inline-block; background:#e2e8f0; padding:4px 10px; margin:4px; border-radius:4px; font-size:12px;">${s.trim()}</span>`;
             });
 
-            // Photo HTML component logic
             let photoHTML = '';
             if (photoBase64) {
                 photoHTML = `<div class="cv-photo-container" style="display:flex;"><img src="${photoBase64}" alt="Profile Picture"></div>`;
@@ -462,7 +552,6 @@
                     <div style="margin-top:8px;">${skillsHTML}</div>
                 `;
             } else if (currentTemplate === 'executive') {
-                // For Executive, layout displays header data elegantly alongside photo
                 htmlContent = `
                     <div class="cv-header">
                         <div style="flex-grow:1;">
@@ -530,11 +619,19 @@
         }
 
         function downloadPDF() {
-            const filenameInput = document.getElementById('pdf-filename').value.trim();
-            const originalTitle = document.title;
-            document.title = filenameInput ? filenameInput : 'Professional_CV';
-            window.print();
-            document.title = originalTitle;
+            const element = document.getElementById('cv-output');
+            const filenameInput = document.getElementById('pdf-filename').value.trim() || 'Professional_CV';
+            
+            const opt = {
+                margin:       10,
+                filename:     `${filenameInput}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // HTML2PDF package rendering execution
+            html2pdf().set(opt).from(element).save();
         }
 
         window.onload = updateCV;

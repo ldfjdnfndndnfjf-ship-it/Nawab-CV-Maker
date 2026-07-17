@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nawab Zada CV Maker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        .cv-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            padding: 15mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        #cv-photo {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-5 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide">Nawab Zada <span class="text-blue-400">CV Maker</span></h1>
+            <button onclick="downloadPDF()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-6 py-2 rounded shadow transition duration-200">
+                📥 Download PDF
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Inputs -->
+        <div class="bg-white p-6 rounded-lg shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Enter Details</h2>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Profile Picture</label>
+                <input type="file" id="image-upload" accept="image/*" onchange="previewImage(event)" class="mt-1 w-full p-2 border rounded">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Full Name</label>
+                    <input type="text" id="input-name" value="Nawab Zada" oninput="updateCV()" class="mt-1 w-full p-2 border rounded">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Title</label>
+                    <input type="text" id="input-title" value="Developer Nawab Zada Hacker ☠️🙌🦅" oninput="updateCV()" class="mt-1 w-full p-2 border rounded">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Email</label>
+                <input type="email" id="input-email" value="nawab@domain.com" oninput="updateCV()" class="mt-1 w-full p-2 border rounded">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Summary</label>
+                <textarea id="input-summary" rows="3" oninput="updateCV()" class="mt-1 w-full p-2 border rounded">Experienced developer and ethical hacker.</textarea>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Skills (Comma separated)</label>
+                <input type="text" id="input-skills" value="Python, Hacking, Web Dev" oninput="updateCV()" class="w-full p-2 border rounded">
+            </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="cv-preview-container flex justify-center">
+            <div id="cv-template" class="cv-page">
+                <div class="flex gap-6 border-b-2 border-slate-800 pb-6">
+                    <img id="cv-photo" src="https://via.placeholder.com/150" alt="Profile">
+                    <div class="flex flex-col justify-center">
+                        <h2 id="cv-name" class="text-3xl font-extrabold uppercase">Nawab Zada</h2>
+                        <p id="cv-title" class="text-blue-600 font-medium">Developer Nawab Zada Hacker ☠️🙌🦅</p>
+                        <p id="cv-email" class="text-sm text-gray-600 mt-1">nawab@domain.com</p>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h4 class="font-bold uppercase text-slate-900 tracking-wider">Summary</h4>
+                    <p id="cv-summary" class="text-gray-700 mt-2">Experienced developer and ethical hacker.</p>
+                </div>
+
+                <div class="mt-8">
+                    <h4 class="font-bold uppercase text-slate-900 tracking-wider border-b pb-1">Skills</h4>
+                    <div id="cv-skills" class="flex flex-wrap gap-2 mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const output = document.getElementById('cv-photo');
+                output.src = reader.result;
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function updateCV() {
+            document.getElementById('cv-name').innerText = document.getElementById('input-name').value;
+            document.getElementById('cv-title').innerText = document.getElementById('input-title').value;
+            document.getElementById('cv-email').innerText = document.getElementById('input-email').value;
+            document.getElementById('cv-summary').innerText = document.getElementById('input-summary').value;
+
+            const skillsContainer = document.getElementById('cv-skills');
+            skillsContainer.innerHTML = '';
+            const skills = document.getElementById('input-skills').value.split(',');
+            
+            skills.forEach(skill => {
+                if(skill.trim() !== "") {
+                    const span = document.createElement('span');
+                    span.className = "bg-slate-100 text-slate-800 px-3 py-1 rounded text-sm border";
+                    span.innerText = skill.trim();
+                    skillsContainer.appendChild(span);
+                }
+            });
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('cv-template');
+            const opt = {
+                margin: 0,
+                filename: 'Nawab_Zada_CV.pdf',
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

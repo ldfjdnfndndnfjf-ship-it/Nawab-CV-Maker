@@ -329,7 +329,7 @@
 </head>
 <body>
 
-    <!-- WhatsApp Locker Overlay Screen HTML -->
+    <!-- Locker -->
     <div id="lock-screen">
         <div class="lock-card">
             <div class="lock-icon">
@@ -416,7 +416,7 @@
                 <textarea id="input-summary" rows="3" placeholder="Motivated engineer with experience in building clean systems..." oninput="updateCV()"></textarea>
             </div>
             <div class="form-group">
-                <label>Skills (Comma separated)</label>
+                <label>Skills</label>
                 <input type="text" id="input-skills" placeholder="JavaScript, Python, Git, Security Audit" oninput="updateCV()">
             </div>
 
@@ -433,7 +433,7 @@
                 <i class="fa-solid fa-file-export"></i> Download Settings
             </div>
             <div class="form-group">
-                <label>Custom PDF File Name</label>
+                <label>PDF File Name</label>
                 <input type="text" id="pdf-filename" value="My_Professional_CV">
             </div>
             <div class="actions">
@@ -622,24 +622,27 @@
             const originalElement = document.getElementById('cv-output');
             const filenameInput = document.getElementById('pdf-filename').value.trim() || 'Professional_CV';
             
-            // Create a clean temporary clone to bypass transform styling glitch
+            // Fixed temporary clone rendering issue
             const tempClone = originalElement.cloneNode(true);
             tempClone.style.transform = "none";
             tempClone.style.margin = "0";
-            tempClone.style.position = "fixed";
-            tempClone.style.top = "-9999px";
-            tempClone.style.left = "-9999px";
+            tempClone.style.position = "absolute";
+            tempClone.style.left = "0";
+            tempClone.style.top = "0";
+            tempClone.style.zIndex = "-9999";
+            tempClone.style.opacity = "1";
+            tempClone.style.width = "210mm";
+            
             document.body.appendChild(tempClone);
 
             const opt = {
                 margin:       10,
                 filename:     `${filenameInput}.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                html2canvas:  { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
-            // HTML2PDF execution targeting the unscaled clone
             html2pdf().set(opt).from(tempClone).save().then(() => {
                 document.body.removeChild(tempClone);
             }).catch(err => {

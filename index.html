@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nawab CV Maker</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Included html2pdf script safely -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -104,7 +102,6 @@
             50% { transform: scale(1.05); }
             100% { transform: scale(1); }
         }
-        /* -------------------------------------- */
 
         header {
             background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
@@ -234,51 +231,32 @@
             background-color: #1d4ed8;
         }
 
+        .preview-outer {
+            overflow-x: auto;
+        }
+
         .preview-box {
             position: sticky;
             top: 20px;
             background: white;
             border: 1px solid var(--border);
             border-radius: 8px;
-            overflow: hidden;
             box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            padding: 10px;
         }
 
         #cv-output {
-            width: 210mm;
+            width: 100%;
             min-height: 297mm;
             background: white;
-            padding: 20mm;
+            padding: 15mm;
             box-sizing: border-box;
-            transform: scale(0.6);
-            transform-origin: top left;
-            margin-bottom: -120mm;
         }
 
-        @media (max-width: 1200px) {
-            #cv-output {
-                transform: scale(0.45);
-                margin-bottom: -160mm;
-            }
-        }
-
-        @media (max-width: 968px) {
-            #cv-output {
-                transform: scale(0.9);
-                margin-bottom: 0;
-                width: 100%;
-                height: auto;
-            }
-            .preview-outer {
-                overflow-x: auto;
-            }
-        }
-
-        /* Photo Style */
+        /* Photo Styles */
         .cv-photo-container {
-            width: 110px;
-            height: 110px;
-            min-width: 110px;
+            width: 100px;
+            height: 100px;
             border-radius: 6px;
             overflow: hidden;
             border: 1px solid #cbd5e1;
@@ -299,7 +277,7 @@
         .tmpl-minimal .section-title { font-size: 16px; font-weight: bold; text-transform: uppercase; margin: 15px 0 8px 0; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
 
         .tmpl-modern { font-family: 'Helvetica', sans-serif; color: #2c3e50; }
-        .tmpl-modern .cv-header { background: #34495e; color: white; padding: 20px; margin: -20mm -20mm 20px -20mm; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+        .tmpl-modern .cv-header { background: #34495e; color: white; padding: 20px; margin-bottom: 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
         .tmpl-modern h2 { font-size: 26px; }
         .tmpl-modern .section-title { font-size: 16px; color: #3498db; font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0; }
 
@@ -325,11 +303,44 @@
         footer strong {
             color: #f8fafc;
         }
+
+        /* --- Perfect Print Rules for PDF Output --- */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            #lock-screen, header, footer, .panel, .preview-outer > div:not(.preview-box), .actions {
+                display: none !important;
+            }
+            .container {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .preview-outer, .preview-box {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                position: static !important;
+            }
+            #cv-output {
+                padding: 0 !important;
+                min-height: auto !important;
+                width: 100% !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Locker -->
+    <!-- WhatsApp Locker Overlay Screen -->
     <div id="lock-screen">
         <div class="lock-card">
             <div class="lock-icon">
@@ -337,7 +348,7 @@
                 <i class="fa-solid fa-lock" id="lock-static"></i>
             </div>
             <h2>Tool Is Locked!</h2>
-            <p>Follow My WhatsApp channel to unlock and use Nawab CV Maker Tool.</p>
+            <p>Follow My WhatsApp channel to unlock and use Nawab CV Maker instantly.</p>
             <a href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" class="btn-whatsapp" onclick="unlockTool()">
                 <i class="fa-brands fa-whatsapp"></i> Follow Channel
             </a>
@@ -346,7 +357,7 @@
 
     <header>
         <h1>Nawab CV Maker</h1>
-        <p>Generate Professional CV</p>
+        <p>Generate Professional Resume Instantly</p>
     </header>
 
     <div class="container">
@@ -354,7 +365,6 @@
             <div class="panel-title">
                 <i class="fa-solid fa-user-pen"></i> Personal Information
             </div>
-            <!-- Photo Upload Field -->
             <div class="form-group">
                 <label>Profile Picture</label>
                 <input type="file" id="input-photo" accept="image/*" onchange="handlePhotoUpload(event)">
@@ -416,7 +426,7 @@
                 <textarea id="input-summary" rows="3" placeholder="Motivated engineer with experience in building clean systems..." oninput="updateCV()"></textarea>
             </div>
             <div class="form-group">
-                <label>Skills</label>
+                <label>Skills (Comma separated)</label>
                 <input type="text" id="input-skills" placeholder="JavaScript, Python, Git, Security Audit" oninput="updateCV()">
             </div>
 
@@ -433,12 +443,12 @@
                 <i class="fa-solid fa-file-export"></i> Download Settings
             </div>
             <div class="form-group">
-                <label>PDF File Name</label>
+                <label>Custom PDF File Name</label>
                 <input type="text" id="pdf-filename" value="My_Professional_CV">
             </div>
             <div class="actions">
-                <button class="btn" onclick="downloadPDF()">
-                    <i class="fa-solid fa-download"></i> Download PDF
+                <button class="btn" id="download-btn" onclick="downloadPDF()">
+                    <i class="fa-solid fa-download"></i> Save as PDF
                 </button>
             </div>
         </div>
@@ -451,14 +461,13 @@
     </div>
 
     <footer>
-        <p>Developer: <strong>Nawab ZADA Hacker ☠️🙌🦅</strong></p>
+        <p>Developer: <strong>Nawab ZADA</strong></p>
     </footer>
 
     <script>
         let currentTemplate = 'minimal';
         let photoBase64 = '';
 
-        // WhatsApp Verification Unlock Action logic
         function unlockTool() {
             document.getElementById('lock-static').style.display = 'none';
             document.getElementById('lock-loading').style.display = 'inline-block';
@@ -618,39 +627,14 @@
             document.getElementById('cv-output').innerHTML = htmlContent;
         }
 
+        // Clean & Fast PDF Trigger
         function downloadPDF() {
-            const originalElement = document.getElementById('cv-output');
             const filenameInput = document.getElementById('pdf-filename').value.trim() || 'Professional_CV';
+            const originalTitle = document.title;
             
-            // Fixed temporary clone rendering issue
-            const tempClone = originalElement.cloneNode(true);
-            tempClone.style.transform = "none";
-            tempClone.style.margin = "0";
-            tempClone.style.position = "absolute";
-            tempClone.style.left = "0";
-            tempClone.style.top = "0";
-            tempClone.style.zIndex = "-9999";
-            tempClone.style.opacity = "1";
-            tempClone.style.width = "210mm";
-            
-            document.body.appendChild(tempClone);
-
-            const opt = {
-                margin:       10,
-                filename:     `${filenameInput}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            html2pdf().set(opt).from(tempClone).save().then(() => {
-                document.body.removeChild(tempClone);
-            }).catch(err => {
-                console.error("PDF Download Error: ", err);
-                if(document.body.contains(tempClone)) {
-                    document.body.removeChild(tempClone);
-                }
-            });
+            document.title = filenameInput;
+            window.print();
+            document.title = originalTitle;
         }
 
         window.onload = updateCV;
